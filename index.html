@@ -1,20 +1,58 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/workout-app/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0F1117" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Move Well" />
-    <meta name="description" content="12-week functional longevity workout tracker" />
-    <link rel="manifest" href="/workout-app/manifest.json" />
-    <title>Move Well, Age Better</title>
-    <script type="module" crossorigin src="/workout-app/assets/index-DJK1AwQJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/workout-app/assets/index-nqMpL4T3.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
-</html>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Forge Fit"><title>Forge Fit • Rebuild</title>
+<style>
+*{box-sizing:border-box}body{background:#101214;color:#f6f5f0;margin:auto;padding:20px 15px 115px;max-width:650px;font:16px/1.5 system-ui;color-scheme:dark}header,nav,.row,footer{display:flex;align-items:center;gap:6px;justify-content:space-between}header{font-weight:900;letter-spacing:2px}i,small,summary{color:#c5fa69}button,input,select{font:inherit;background:#272b30;color:inherit;border:1px solid #383d42;border-radius:11px;padding:10px;min-height:44px;min-width:0}button,summary,select{cursor:pointer}button{font-size:14px;font-weight:650}nav button{flex:1;padding:6px 0}button.on,.go{background:#c5fa69;color:#15200d}section,article,details{background:#1b1e22;border:1px solid #303439;border-radius:17px;padding:16px;margin:12px 0}section{background:repeating-linear-gradient(116deg,transparent 0 11px,#ffffff07 11px 13px),linear-gradient(110deg,#263421,#19251e)}h1{font-size:36px;line-height:1.1;letter-spacing:-1.5px;margin:12px 0}h3{margin:3px 0}small{font-weight:750;letter-spacing:1px;font-size:12px}p{color:#bec6c9;font-size:14px;margin:8px 0}progress{width:100%;accent-color:#c5fa69}input{width:32%;text-align:center}.set{margin-top:8px}.set button{flex:1}summary{padding:6px 0}footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,650px);background:#101214f7;padding:12px 15px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #393f44}output{font:700 24px monospace;color:#c5fa69}#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#ffce91;color:#271809;border-radius:14px;width:min(92%,490px);padding:18px;font-weight:700;box-shadow:0 8px 30px #0008}.leg{margin-top:12px;color:#ffce91}.full{width:100%}label{font-size:13px}select{max-width:100%}b{color:white}
+@media(max-width:420px){header{letter-spacing:1px;font-size:14px}footer button{padding:9px 7px}h1{font-size:28px}}#toast{pointer-events:none}a{color:#c5fa69}</style>
+<header><span><i>///</i> FORGE FIT</span><button onclick="today();render()">Today</button><button onclick="document.getElementById('stats').open=true;document.getElementById('stats').scrollIntoView()">Progress</button></header>
+<main id="app"></main><details id="stats"></details><p><a href="./legacy.html">Open Move Well, Age Better</a></p>
+<footer><output id="clock">0:00</output><button onclick="timer(60)">60s</button><button onclick="timer(90)">90s</button><button onclick="timer(0)">Clear</button><button class=go onclick="finish()" id="finishBtn">Finish</button></footer><div hidden role=status id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),key='forge.rebuild.v1',days='Mon Tue Wed Thu Fri Sat Sun'.split(' '),titles=['Push','Pull & hips','Move & recover','Upper + squat','Full body','Flex day','Rest day'];
+let db=JSON.parse(localStorage.getItem(key)||'{"logs":{},"count":0}'),w,d,s,end=0,timeout;
+function say(t){clearTimeout(timeout);$('toast').textContent=t;$('toast').hidden=false;timeout=setTimeout(()=>$('toast').hidden=true,3500)}
+function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{say('Storage unavailable. Export before closing.')}} 
+function today(){let n=new Date(),x=Math.max(0,Math.min(55,(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,11,21))/86400000));w=Math.floor(x/7);d=x%7}
+function timer(n){end=n?Date.now()+1000*n:0;tick()}
+function tick(){let n=Math.max(0,Math.ceil((end-Date.now())/1000));$('clock').textContent=end&&!n?'Ready':Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}setInterval(tick,300)
+const press='A|Low incline DB press|4|8–10|Palms facing in, bench at 15–30°. Try floor press if needed.',
+floor='B1|DB floor press|3|10–12|Lower gently until elbows meet floor.',
+lat='B2|Cable lateral raise|3|12–15|Use a light load and comfortable arc.',
+tri='C|Rope pushdown|3|12–15|Keep elbows by ribs.',
+row='Chest-supported row',walk='Walk|1|10 min|Keep a conversational pace.';
+const routines=[
+[press,floor,lat,tri,'D1|DB lateral raise|2|15–20|Lift slightly forward of your sides.','D2|Single-arm pressdown|2|12/side|Keep shoulder quiet.','E|'+walk],
+['A|Neutral pulldown|4|8–12|Pull elbows toward ribs. Swap for a supported row if needed.','B1|'+row+'|3|10–12|Keep chest on bench.','B2|Glute bridge|3|12–15|Squeeze glutes without arching.','C1|Seated cable row|3|10–12|Avoid rocking.','C2|Sliding hamstring curl|3|8–12|Slide heels slowly. Shorten the reach as needed.','D1|Face pull|3|12–15|Pull gently toward nose or do a light row.','D2|Hammer curl|3|10–12|Palms in, no swinging.','E|Cable curl|2|12–15|Keep elbows still.','F|Pallof press|2|10/side|Resist cable rotation.'],
+['A|Mobility flow|2|6/side|90/90 switches, open books, adductor rock-backs and ankle rocks. Move slowly.','B1|Bird dog|3|6/side|Reach opposite arm and leg, hips still.','B2|Dead bug|3|6/side|Exhale on reach.','B3|Side plank|3|20s/side|Bend knees or substitute dead bugs if shoulder hurts.','C|Aerobic base|1|25–30 min|Walk or cycle at conversation pace.'],
+['A1|DB floor press|3|8–12|Use a neutral grip.','A2|'+row+'|3|10–12|Chest stays on bench.','B1|Goblet squat|3|10–12|Hold weight close. Try chair sit-to-stands unloaded.','B2|Cable lateral raise|3|12–15|Stay within a comfortable arc.','C1|Cable chest press|3|12–15|Use a staggered stance and short reach.','C2|Reverse cable fly|3|12–15|Soft elbows, avoid shrugging.','D1|Alternating curl|3|10/side|No swinging.','D2|Rope pushdown|3|12–15|Elbows by ribs.','E|Calf raise|3|15–20|Use a support, pause on top.'],
+['A1|Wall hip hinge|3|10|Reach hips toward wall. Stay unloaded until comfortable.','A2|Incline push-up|3|10–15|Use a high stable surface.','A3|Supported reverse lunge|3|8/side|Hold rack and take a short comfortable step back.','A4|One-arm cable row|3|10/side|Stay square to cable.','B1|Light farmer carry|3|30s|Walk tall. Swap for marching unloaded.','B2|Low step-up|3|8/side|Use a stable low step.','B3|Pallof press|3|10/side|Hold torso still.','B4|Lateral band walk|3|10/side|Use small controlled steps.','C|Intervals|5|2 min|30s brisk, 90s easy on foot or bike.'],
+[],[]]
+const flex=[['A|Walk or ruck|1|30–45 min|Walk unloaded first two weeks. Only add load if walking is comfortable during and next day.'],['A|Mobility|1|15 min|Alternate gentle hip switches, open books and ankle rocks.','B|'+walk],['A1|Hammer curl|2|12|Light and controlled.','A2|Rope pushdown|2|12|Elbows close.','A3|Lateral raise|2|12|Only if recovered.'],[]]
+function opts(a,i){return a.map((x,j)=>'<option value="'+j+'" '+(i==j?'selected':'')+'>'+x+'</option>').join('')}
+let total,done
+function render(){timer(0);
+s=db.logs[w*7+d]??={r:0,f:0,sets:{}};let easy=w<2||w===7||s.r>0,phase=['Reset','Reset','Foundation','Foundation','Build','Build','Perform','Deload'][w],list=d===5?flex[s.f]:routines[d];
+if(w===0&&d===0)list=list.slice(0,4).concat('E|'+walk)
+if(d===6||s.r===3)list=[];else if(s.r===2)list=flex[1]
+let date=new Date(2026,11,21+w*7+d),html='<section><small>REBUILD / '+phase.toUpperCase()+' · '+date.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</small><div class=row><h1>'+titles[d]+'</h1><select aria-label="Week" onchange="w=+this.value;render()">'+opts(Array.from({length:8},(_,i)=>'Week '+(i+1)),w)+'</select></div><p id=meter></p><progress id=bar></progress></section><nav>'+days.map((x,i)=>'<button class="'+(i===d?'on':'')+'" onclick="d='+i+';render()">'+x+(db.logs[w*7+i]?.finished?' ✓':'')+'</button>').join('')+'</nav>'
+if(d<6)html+='<p>READINESS</p><select class=full aria-label="Readiness" onchange="s.r=+this.value;s.finished=false;save();render()">'+opts(['Ready · scheduled session','Tired · fewer sets','Exhausted · mobility & walk','Rest · skip today'],s.r)+'</select>'
+if(d===5)html+='<select class=full aria-label="Flex session" onchange="s.f=+this.value;s.finished=false;save();render()">'+opts(['Walk / ruck','Recovery','Arms & shoulders','Take the day off'],s.f)+'</select>'
+html+=list.length?'<article><small>PREP / '+(w===0?'10–15':'8–10')+' MIN</small><p>Start with easy walking. '+([0,1,3].includes(d)?'Do 8 wall push-ups, 6 open books per side and 12 light band external rotations per side. ':'Do 8 hip switches per side, 10 glute bridges and 6 dead bugs per side. ')+'Use comfortable ranges. Stop painful movements.</p><p>'+(w===0?'Light effort. Leave 4–5 reps in reserve. Check how you feel after 10 minutes.':easy?'Keep it easy. Leave 3–4 reps in reserve.':'Leave 2 reps in reserve. Add the smallest weight increase after all sets reach the top of the range comfortably.')+'</p> <p>Alternate matching letters in order. Rest after the last move in each round. Log pounds per hand for dumbbells. Use minutes for cardio.</p></article>':'<article>Recovery day. No sets due.</article>'
+total=done=0
+list.forEach((line,i)=>{
+let [code,name,n,reps,cue]=line.split('|');if(name==='Intervals'&&easy){name='Easy walk';n=1;reps='10 min';cue='Keep the pace easy.'}
+n=Math.max(1,Math.ceil(n*(w===0||w===7?.5:w===1?.75:1))-(s.r===1?1:0))
+let rest=list[i+1]?.[0]===code[0]?0:code[0]==='A'?90:60
+let prev=Object.keys(db.logs).map(Number).filter(k=>k<w*7+d).sort((a,b)=>b-a).map(k=>db.logs[k].sets[name]?.filter(a=>a.ok&&(a.lb||a.rep))).find(a=>a?.length)
+html+='<article><small>'+code+' / '+n+' × '+reps+'</small><h3>'+name+'</h3><p>'+cue+'</p>'+(prev?'<p>Last · '+prev.map(a=>(a.lb||'BW')+' × '+a.rep).join(' / ')+'</p>':'')
+let arr=s.sets[name]??=[]
+for(let j=0;j<n;j++){let a=arr[j]??={};total++;if(a.ok)done++;let ref="s.sets['"+name+"']["+j+"]";html+='<div class="row set">'+['lb','rep'].map((f,k)=>'<input aria-label="'+name+' '+f+' '+(j+1)+'" type=number min=0 inputmode=decimal placeholder="'+(k?'reps / time':'lb')+'" value="'+(a[f]||'')+'" oninput="'+ref+'.'+f+'=this.value;save()">').join('')+'<button class="'+(a.ok?'on':'')+'" onclick="toggle('+ref+','+rest+',this)">'+(a.ok?'✓ Done':'Set '+(j+1))+'</button></div>'}
+html+='<p>'+(rest?'Rest '+rest+'s':'Continue to next move')+'</p>'+(/squat|lunge|bridge|hamstring|hinge|step-up|band walk|Calf/i.test(name)?'<button class=leg onclick="complain()">File a formal complaint</button>':'')+'</article>'
+})
+$('app').innerHTML=html;$('finishBtn').disabled=!total;meter();statsUpdate()}
+function toggle(a,r,btn){a.ok=!a.ok;done+=a.ok?1:-1;s.finished=false;save();btn.classList.toggle('on',a.ok);btn.textContent=a.ok?'✓ Done':'Set '+(btn.parentNode.querySelector('input').getAttribute('aria-label').split(' ').pop());timer(a.ok?r:0);meter();statsUpdate()}
+function meter(){$('meter').textContent=(s.finished?'Session saved · ':'')+done+' / '+total+' sets';$('bar').max=total||1;$('bar').value=done}
+function finish(){if(!done)return say('Log a set first. Complaints do not count.');s.finished=true;save();meter();statsUpdate();timer(0);say('Saved · '+done+' of '+total+' sets')}
+function complain(){db.count++;save();statsUpdate();let lines=['Management has reviewed your request. Denied.','Your legs remain attached.','Your dog has four legs and complains less.','Request to substitute curls denied.','This could have been an email.','Your upper body has carried this organization long enough.'];say(db.count===100?'🏆 100 complaints. Zero concessions.':lines[Math.floor(Math.random()*lines.length)])}
+function statsUpdate(){$('stats').innerHTML='<summary>Progress & history</summary><h3>'+Object.values(db.logs).filter(l=>l.finished).length+' sessions saved</h3><p>Grievances filed '+db.count+' · Approved 0</p>'+Object.keys(db.logs).filter(k=>db.logs[k].finished).map(k=>'<button onclick="w=Math.floor('+k+'/7);d='+k+'%7;render();scrollTo(0,0)">W'+(1+Math.floor(k/7))+' '+days[k%7]+'</button>').join(' ')+'<p>Saved in this browser only. Export before switching devices or clearing data.</p><button onclick="backup()">Export history</button>'}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='rebuild.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+today();render()
+</script></html>
