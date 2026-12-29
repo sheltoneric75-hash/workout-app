@@ -28,17 +28,40 @@ const routines=[
 ['A1|DB floor press|3|8–12|Use a neutral grip.','A2|'+row+'|3|10–12|Chest stays on bench.','B1|Goblet squat|3|10–12|Hold weight close. Try chair sit-to-stands unloaded.','B2|Cable lateral raise|3|12–15|Stay within a comfortable arc.','C1|Cable chest press|3|12–15|Use a staggered stance and short reach.','C2|Reverse cable fly|3|12–15|Soft elbows, avoid shrugging.','D1|Alternating curl|3|10/side|No swinging.','D2|Rope pushdown|3|12–15|Elbows by ribs.','E|Calf raise|3|15–20|Use a support, pause on top.'],
 ['A1|Wall hip hinge|3|10|Reach hips toward wall. Stay unloaded until comfortable.','A2|Incline push-up|3|10–15|Use a high stable surface.','A3|Supported reverse lunge|3|8/side|Hold rack and take a short comfortable step back.','A4|One-arm cable row|3|10/side|Stay square to cable.','B1|Light farmer carry|3|30s|Walk tall. Swap for marching unloaded.','B2|Low step-up|3|8/side|Use a stable low step.','B3|Pallof press|3|10/side|Hold torso still.','B4|Lateral band walk|3|10/side|Use small controlled steps.','C|Intervals|5|2 min|30s brisk, 90s easy on foot or bike.'],
 [],[]]
+// Revised schedule begins 29 Dec 2026. Preserve original routines for logged days.
+const OLYMPUS_START=8,PLAN_V2='olympus-v1';
+const updatedTitles=['Push','Olympus · conditioning','Pull & hips','Mobility & recovery','Full-body strength','Olympus · optional','Rest day'];
+const fullStrength=[routines[3][0],routines[3][1],routines[3][2],routines[4][0].replace(/^A1\|/,'B2|'),routines[4][2].replace(/^A3\|/,'C1|'),routines[3][3].replace(/^B2\|/,'C2|'),routines[4][4].replace(/^B1\|/,'D1|'),routines[4][6].replace(/^B3\|/,'D2|')];
+const hasData=l=>!!l&&(!!l.finished||!!l.r||!!l.f||Object.values(l.sets||{}).some(a=>Array.isArray(a)&&a.some(x=>x&&(x.ok||x.lb||x.rep))));
+function newPlan(i){if(i<OLYMPUS_START)return false;let l=db.logs[i];return l?.plan===PLAN_V2||!hasData(l)}
+function isCondition(i){return newPlan(i)&&[1,5].includes(i%7)}
+function isStrength(i){return newPlan(i)?[0,2,4].includes(i%7):[0,1,3,4].includes(i%7)}
+function routineFor(i,l){let day=i%7;if(!newPlan(i))return day===5?flex[l.f]:routines[day];return day===0?routines[0]:day===2?routines[1]:day===3?routines[2]:day===4?fullStrength:[]}
+function olympusLogs(){try{let x=JSON.parse(localStorage.getItem('forge.olympus.v1')||'{}');return Array.isArray(x.logs)?x.logs:[]}catch{return []}}
+function logIndex(log){let n=new Date(log.date);return (Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,11,21))/86400000}
+function olympusOn(i){return olympusLogs().filter(x=>logIndex(x)===i)}
+function dayNav(i){return '<nav>'+days.map((x,j)=>'<button class="'+(j===i%7?'on':'')+'" onclick="d='+j+';render()">'+x+(logged(Math.floor(i/7)*7+j)?' ✓':'')+'</button>').join('')+'</nav>'}
+function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderConditioning(i){
+ $('dock').hidden=true;$('homeBtn').classList.remove('on');let logs=olympusOn(i);
+ let sessionList=logs.map(x=>'<p><b>'+safeText(x.name)+'</b> · '+Number(x.rounds||0)+' rounds · '+Number(x.weight||0)+' lb</p>').join('');
+ let html='<section class=hero><small>OLYMPUS / '+fmt(i,{weekday:'long',month:'short',day:'numeric'})+'</small><h1>'+updatedTitles[i%7]+'</h1><p>'+(i%7===5?'Optional conditioning. Rest if you need it.':'Dedicated kettlebell conditioning day.')+'</p><a class="olympus-link" href="./olympus.html"><span>Ω &nbsp; Choose your circuit</span><span>Open Olympus →</span></a></section>'+dayNav(i);
+ html+='<article><small>SESSION GOAL</small><h3>Technique &amp; capacity</h3><p>Start with 25 lb if comfortable, choose a low shoulder-demand circuit, and aim for 15–20 minutes of quality work. Take breaks as needed.</p><p>On tired days, choose an easy walk or mobility instead. Saturday is optional.</p></article>';
+ html+='<article><small>OLYMPUS HISTORY</small><h3>'+(logs.length?'Sessions saved: '+logs.length:'No circuit logged yet')+'</h3>'+sessionList+'<p>Completed circuits appear automatically on this calendar when saved in Olympus on the same device.</p></article>';
+ $('app').innerHTML=html;statsUpdate();
+}
 const flex=[['A|Walk or ruck|1|30–45 min|Walk unloaded first two weeks. Only add load if walking is comfortable during and next day.'],['A|Mobility|1|15 min|Alternate gentle hip switches, open books and ankle rocks.','B|'+walk],['A1|Hammer curl|2|12|Light and controlled.','A2|Rope pushdown|2|12|Elbows close.','A3|Lateral raise|2|12|Only if recovered.'],[]]
 function opts(a,i){return a.map((x,j)=>'<option value="'+j+'" '+(i==j?'selected':'')+'>'+x+'</option>').join('')}
 let total,done
 function render(){timer(0);$('dock').hidden=false;$('homeBtn').classList.remove('on');
-s=db.logs[w*7+d]??={r:0,f:0,sets:{}};let easy=w<2||w===7||s.r>0,phase=phases[w],list=d===5?flex[s.f]:routines[d];
+let index=w*7+d;if(isCondition(index)){renderConditioning(index);return}
+s=db.logs[index]??={r:0,f:0,sets:{}};if(newPlan(index))s.plan=PLAN_V2;let easy=w<2||w===7||s.r>0,phase=phases[w],list=routineFor(index,s);
 if(w===0&&d===0)list=list.slice(0,4).concat('E|'+walk)
 if(d===6||s.r===3)list=[];else if(s.r===2)list=flex[1]
-let date=new Date(2026,11,21+w*7+d),html='<section><small>REBUILD / '+phase.toUpperCase()+' · '+date.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</small><div class=row><h1>'+titles[d]+'</h1><select aria-label="Week" onchange="w=+this.value;render()">'+opts(Array.from({length:8},(_,i)=>'Week '+(i+1)),w)+'</select></div><p id=meter></p><progress id=bar></progress></section><nav>'+days.map((x,i)=>'<button class="'+(i===d?'on':'')+'" onclick="d='+i+';render()">'+x+(db.logs[w*7+i]?.finished?' ✓':'')+'</button>').join('')+'</nav>'
+let date=new Date(2026,11,21+w*7+d),html='<section><small>REBUILD / '+phase.toUpperCase()+' · '+date.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</small><div class=row><h1>'+(newPlan(index)?updatedTitles[d]:titles[d])+'</h1><select aria-label="Week" onchange="w=+this.value;render()">'+opts(Array.from({length:8},(_,i)=>'Week '+(i+1)),w)+'</select></div><p id=meter></p><progress id=bar></progress></section><nav>'+days.map((x,i)=>'<button class="'+(i===d?'on':'')+'" onclick="d='+i+';render()">'+x+(logged(w*7+i)?' ✓':'')+'</button>').join('')+'</nav>'
 if(d<6)html+='<p>READINESS</p><select class=full aria-label="Readiness" onchange="s.r=+this.value;s.finished=false;save();render()">'+opts(['Ready · scheduled session','Tired · fewer sets','Exhausted · mobility & walk','Rest · skip today'],s.r)+'</select>'
-if(d===5)html+='<select class=full aria-label="Flex session" onchange="s.f=+this.value;s.finished=false;save();render()">'+opts(['Walk / ruck','Recovery','Arms & shoulders','Take the day off'],s.f)+'</select>'
-html+=list.length?'<article><small>PREP / '+(w===0?'10–15':'8–10')+' MIN</small><p>Start with easy walking. '+([0,1,3].includes(d)?'Do 8 wall push-ups, 6 open books per side and 12 light band external rotations per side. ':'Do 8 hip switches per side, 10 glute bridges and 6 dead bugs per side. ')+'Use comfortable ranges. Stop painful movements.</p><p>'+(w===0?'Light effort. Leave 4–5 reps in reserve. Check how you feel after 10 minutes.':easy?'Keep it easy. Leave 3–4 reps in reserve.':'Leave 2 reps in reserve. Add the smallest weight increase after all sets reach the top of the range comfortably.')+'</p> <p>Alternate matching letters in order. Rest after the last move in each round. Log pounds per hand for dumbbells. Use minutes for cardio.</p></article>':'<article>Recovery day. No sets due.</article>'
+if(d===5&&!newPlan(index))html+='<select class=full aria-label="Flex session" onchange="s.f=+this.value;s.finished=false;save();render()">'+opts(['Walk / ruck','Recovery','Arms & shoulders','Take the day off'],s.f)+'</select>'
+html+=list.length?'<article><small>PREP / '+(w===0?'10–15':'8–10')+' MIN</small><p>Start with easy walking. '+((newPlan(index)?[0,2,4].includes(d):[0,1,3].includes(d))?'Do 8 wall push-ups, 6 open books per side and 12 light band external rotations per side. ':'Do 8 hip switches per side, 10 glute bridges and 6 dead bugs per side. ')+'Use comfortable ranges. Stop painful movements.</p><p>'+(w===0?'Light effort. Leave 4–5 reps in reserve. Check how you feel after 10 minutes.':easy?'Keep it easy. Leave 3–4 reps in reserve.':'Leave 2 reps in reserve. Add the smallest weight increase after all sets reach the top of the range comfortably.')+'</p> <p>Alternate matching letters in order. Rest after the last move in each round. Log pounds per hand for dumbbells. Use minutes for cardio.</p></article>':'<article>Recovery day. No sets due.</article>'
 total=done=0
 list.forEach((line,i)=>{
 let [code,name,n,reps,cue]=line.split('|');if(name==='Intervals'&&easy){name='Easy walk';n=1;reps='10 min';cue='Keep the pace easy.'}
@@ -55,7 +78,7 @@ function toggle(a,r,btn){a.ok=!a.ok;done+=a.ok?1:-1;s.finished=false;save();btn.
 function meter(){$('meter').textContent=(s.finished?'Session saved · ':'')+done+' / '+total+' sets';$('bar').max=total||1;$('bar').value=done}
 function finish(){if(!done)return say('Log a set first. Complaints do not count.');s.finished=true;save();meter();statsUpdate();timer(0);home();say('Saved · '+done+' of '+total+' sets')}
 function complain(){db.count++;save();statsUpdate();let lines=['Management has reviewed your request. Denied.','Your legs remain attached.','Your dog has four legs and complains less.','Request to substitute curls denied.','This could have been an email.','Your upper body has carried this organization long enough.'];say(db.count===100?'🏆 100 complaints. Zero concessions.':lines[Math.floor(Math.random()*lines.length)])}
-function statsUpdate(){$('stats').innerHTML='<summary>Progress & history</summary><h3>'+Object.values(db.logs).filter(l=>l.finished).length+' sessions saved</h3><p>Grievances filed '+db.count+' · Approved 0</p>'+Object.keys(db.logs).filter(k=>db.logs[k].finished).map(k=>'<button onclick="w=Math.floor('+k+'/7);d='+k+'%7;render();scrollTo(0,0)">W'+(1+Math.floor(k/7))+' '+days[k%7]+'</button>').join(' ')+'<p>Saved in this browser only. Export before switching devices or clearing data.</p><button onclick="backup()">Export history</button> <button onclick="document.getElementById(\'strengthImport\').click()">Import Rebuild history</button><input type="file" id="strengthImport" accept=".json,application/json" hidden onchange="importStrength(this.files[0]);this.value=\'\'">'}
+function statsUpdate(){$('stats').innerHTML='<summary>Progress & history</summary><h3>'+Object.values(db.logs).filter(l=>l.finished).length+' Rebuild sessions saved</h3><p>'+olympusLogs().length+' Olympus sessions saved</p><p>Grievances filed '+db.count+' · Approved 0</p>'+Object.keys(db.logs).filter(k=>db.logs[k].finished).map(k=>'<button onclick="w=Math.floor('+k+'/7);d='+k+'%7;render();scrollTo(0,0)">W'+(1+Math.floor(k/7))+' '+days[k%7]+'</button>').join(' ')+'<p>Saved in this browser only. Export before switching devices or clearing data.</p><button onclick="backup()">Export history</button> <button onclick="document.getElementById(\'strengthImport\').click()">Import Rebuild history</button><input type="file" id="strengthImport" accept=".json,application/json" hidden onchange="importStrength(this.files[0]);this.value=\'\'">'}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='rebuild.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 function restoreStrength(raw,current){
@@ -70,7 +93,7 @@ function restoreStrength(raw,current){
   if(has){skipped++;continue}
   let sets={};
   for(const [name,items] of Object.entries(l.sets))if(allowed.has(name)&&Array.isArray(items))sets[name]=items.slice(0,20).map(x=>({ok:x?.ok===true,lb:num(x?.lb),rep:num(x?.rep)}));
-  next.logs[k]={r:integer(l.r,0,3,0),f:integer(l.f,0,3,0),sets,finished:l.finished===true};added++;
+  next.logs[k]={r:integer(l.r,0,3,0),f:integer(l.f,0,3,0),sets,finished:l.finished===true,...(l.plan===PLAN_V2?{plan:PLAN_V2}:{})};added++;
  }
  next.count=Math.max(integer(raw.count,0,100000000,0),integer(current.count,0,100000000,0));
  return {next,added,skipped};
@@ -83,21 +106,21 @@ const phases=['Reset','Reset','Foundation','Foundation','Build','Build','Perform
 const dates=Array.from({length:56},(_,i)=>new Date(2026,11,21+i))
 const fmt=(i,opt={month:'short',day:'numeric'})=>dates[i].toLocaleDateString('en-US',opt)
 const nowIndex=()=>{let n=new Date();return (Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,11,21))/86400000}
-const logged=i=>!!db.logs[i]?.finished
+const logged=i=>!!db.logs[i]?.finished||(isCondition(i)&&olympusOn(i).length>0)
 const active=i=>Object.values(db.logs[i]?.sets||{}).some(a=>a.some(x=>x.ok))
-const label=i=>db.logs[i]?.r===3?'Rest day':db.logs[i]?.r===2?'Mobility & walk':i%7===5?['Walk or ruck','Recovery','Arms & shoulders','Rest day'][db.logs[i]?.f||0]:titles[i%7]
+const label=i=>db.logs[i]?.r===3?'Rest day':db.logs[i]?.r===2?'Mobility & walk':newPlan(i)?updatedTitles[i%7]:i%7===5?['Walk or ruck','Recovery','Arms & shoulders','Rest day'][db.logs[i]?.f||0]:titles[i%7]
 const statusOf=i=>logged(i)?'Saved':active(i)?'Resume':label(i)==='Rest day'?'Rest':i%7===5?'Optional':i<nowIndex()?'Unlogged':'Planned'
 function openDay(i){w=Math.floor(i/7);d=i%7;$('stats').open=false;render();window.scrollTo(0,0)}
 function home(){today();$('stats').open=false;dashboard(w,dates[w*7+d].getMonth());window.scrollTo(0,0)}
 function dashboard(week,month=dates[week*7].getMonth()){
 timer(0);$('dock').hidden=true;$('homeBtn').classList.add('on');statsUpdate()
 const n=nowIndex(),all=dates.map((_,i)=>i),start=week*7,weekDays=all.slice(start,start+7),inMonth=all.filter(i=>dates[i].getMonth()===month)
-const count=a=>a.filter(logged).length,required=a=>a.filter(i=>i%7<5),block=all.filter(i=>phases[Math.floor(i/7)]===phases[week])
+const count=a=>a.filter(logged).length,required=a=>a.filter(isStrength),block=all.filter(i=>phases[Math.floor(i/7)]===phases[week])
 const focus=n>55?55:Math.max(0,n),next=all.filter(i=>i>focus&&i%7<6&&label(i)!=='Rest day'&&!logged(i)).slice(0,3)
-const metric=(name,a)=>'<div><p>'+name+'</p><strong>'+count(required(a))+' <em>/ '+required(a).length+'</em></strong><progress max="'+required(a).length+'" value="'+count(required(a))+'"></progress></div>'
+const metric=(name,a)=>'<div><p>'+name+'</p><strong>'+required(a).filter(i=>db.logs[i]?.finished&&db.logs[i]?.r<2).length+' <em>/ '+required(a).length+'</em></strong><progress max="'+required(a).length+'" value="'+required(a).filter(i=>db.logs[i]?.finished&&db.logs[i]?.r<2).length+'"></progress></div>'
 const line=i=>'<button class="session '+(logged(i)?'saved':i===n?'current':'')+'" onclick="openDay('+i+')"><span>'+days[i%7]+' '+fmt(i)+'</span><b>'+label(i)+'</b><span>'+statusOf(i)+' ›</span></button>'
-let h='<section class=hero><small>REBUILD &nbsp; / &nbsp; '+(n>55?'PROGRAM ENDED':n<0?'STARTS MONDAY':'TODAY')+'</small><h1>'+(n>55?'Block recap':label(focus))+'</h1><p>'+fmt(focus,{weekday:'long',month:'long',day:'numeric'})+' · Week '+(1+Math.floor(focus/7))+' · '+phases[Math.floor(focus/7)]+'</p><button class="go full" onclick="'+(n>55?"document.getElementById(\'stats\').open=true;document.getElementById(\'stats\').scrollIntoView()":'openDay('+focus+')')+'">'+(n>55?'Review history':n<0?'Preview Monday':logged(focus)?'Review session':active(focus)?'Resume workout':label(focus)==='Rest day'?'View recovery':'Open workout')+' →</button></section>'
-h+='<article><div class=row><button aria-label="Previous week" '+(!week?'disabled':'')+' onclick="dashboard('+(week-1)+')">‹</button><center><small>'+phases[week].toUpperCase()+' · WEEK '+(week+1)+' OF 8</small><h3>'+fmt(start)+' – '+fmt(start+6)+'</h3></center><button aria-label="Next week" '+(week===7?'disabled':'')+' onclick="dashboard('+(week+1)+')">›</button></div><div class=metrics>'+metric('Week',weekDays)+metric(phases[week],block)+metric('Program',all)+'</div><p>Saved weekdays · '+count(all.filter(i=>i%7===5))+' bonus Saturdays overall</p><div class=strip>'+phases.map((p,j)=>'<button aria-label="Week '+(j+1)+' '+p+'" class="'+(week===j?'on':'')+'" onclick="dashboard('+j+')">'+(j+1)+'</button>').join('')+'</div>'+weekDays.map(line).join('')+'</article>'
+let h='<section class=hero><small>REBUILD &nbsp; / &nbsp; '+(n>55?'PROGRAM ENDED':n<0?'STARTS MONDAY':'TODAY')+'</small><h1>'+(n>55?'Block recap':label(focus))+'</h1><p>'+fmt(focus,{weekday:'long',month:'long',day:'numeric'})+' · Week '+(1+Math.floor(focus/7))+' · '+phases[Math.floor(focus/7)]+'</p><button class="go full" onclick="'+(n>55?"document.getElementById(\'stats\').open=true;document.getElementById(\'stats\').scrollIntoView()":'openDay('+focus+')')+'">'+(n>55?'Review history':n<0?'Preview Monday':logged(focus)?'Review session':active(focus)?'Resume workout':isCondition(focus)?'Choose Olympus circuit':label(focus)==='Rest day'?'View recovery':'Open workout')+' →</button></section>'
+h+='<article><div class=row><button aria-label="Previous week" '+(!week?'disabled':'')+' onclick="dashboard('+(week-1)+')">‹</button><center><small>'+phases[week].toUpperCase()+' · WEEK '+(week+1)+' OF 8</small><h3>'+fmt(start)+' – '+fmt(start+6)+'</h3></center><button aria-label="Next week" '+(week===7?'disabled':'')+' onclick="dashboard('+(week+1)+')">›</button></div><div class=metrics>'+metric('Week strength',weekDays)+metric('Block strength',block)+metric('Program strength',all)+'</div><p>Olympus this week: '+weekDays.filter(i=>isCondition(i)&&olympusOn(i).length).length+' conditioning days · Saturday optional</p><div class=strip>'+phases.map((p,j)=>'<button aria-label="Week '+(j+1)+' '+p+'" class="'+(week===j?'on':'')+'" onclick="dashboard('+j+')">'+(j+1)+'</button>').join('')+'</div>'+weekDays.map(line).join('')+'</article>'
 if(next.length)h+='<article><small>UP NEXT FROM TODAY</small>'+next.map(line).join('')+'</article>'
 let m=[11,0,1].indexOf(month),first=dates[inMonth[0]],year=first.getFullYear(),offset=(new Date(year,month,1).getDay()+6)%7
 h+='<article><div class=row><button aria-label="Previous month" '+(!m?'disabled':'')+' onclick="dashboard('+week+','+([11,0,1][m-1]??month)+')">‹</button><center><h3>'+fmt(inMonth[0],{month:'long',year:'numeric'})+'</h3><small>'+count(inMonth)+' SESSIONS SAVED</small></center><button aria-label="Next month" '+(m===2?'disabled':'')+' onclick="dashboard('+week+','+([11,0,1][m+1]??month)+')">›</button></div><div class=calendar>'+days.map(a=>'<span>'+a[0]+'</span>').join('')+'<span></span>'.repeat(offset)
@@ -107,5 +130,5 @@ h+=i===undefined?'<span>'+j+'</span>':'<button aria-label="'+fmt(i)+' '+label(i)
 }
 $('app').innerHTML=h+'</div><p><small>●</small> Saved &nbsp; <span style="color:#ffce91">●</span> Started &nbsp; ○ Today</p></article>'
 }
-home()
+home();window.addEventListener('pageshow',e=>{if(e.persisted)home()})
 </script></html>
