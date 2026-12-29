@@ -1,0 +1,16 @@
+/* One mobile-safe global navigation bar; separate from workout controls. */
+:root{--os-nav-h:62px;--os-safe-bottom:env(safe-area-inset-bottom,0px);--os-safe-top:env(safe-area-inset-top,0px)}
+body.os-shell,body.os-olympus,body.os-fit{padding-top:calc(18px + var(--os-safe-top));padding-bottom:calc(var(--os-nav-h) + var(--os-safe-bottom) + 26px)}
+body.os-fit{padding-bottom:calc(var(--os-nav-h) + var(--os-safe-bottom) + 105px)}
+.os-nav{position:fixed!important;z-index:1000;left:0;right:0;bottom:0;margin:0!important;width:100%;height:calc(var(--os-nav-h) + var(--os-safe-bottom));padding:5px max(6px,env(safe-area-inset-right,0px)) calc(5px + var(--os-safe-bottom)) max(6px,env(safe-area-inset-left,0px));display:flex!important;justify-content:center;align-items:stretch;gap:2px;background:#17191d;border-top:1px solid #34383d;box-sizing:border-box;box-shadow:0 -5px 18px #0005}
+.os-nav a{display:flex;flex-direction:column;justify-content:center;align-items:center;flex:1 1 0;min-width:0;max-width:104px;gap:3px;padding:4px 1px;min-height:44px;text-decoration:none;color:#b3b8bb;font-size:11px;line-height:1.15;font-weight:700;letter-spacing:0;border-radius:8px;white-space:nowrap;-webkit-tap-highlight-color:#e5be7422}
+.os-nav a svg{width:21px;height:21px;flex-shrink:0;color:#b3b8bb}
+.os-nav a.os-home,.os-nav a.os-home svg{color:#e5be74}
+.os-nav a[aria-current="page"]{background:#393020;color:#e5be74}
+.os-nav a[aria-current="page"] svg{color:#e5be74}
+.os-nav a:focus-visible{outline:2px solid #e5be74;outline-offset:-2px}
+body.os-fit #dock{bottom:calc(var(--os-nav-h) + var(--os-safe-bottom));z-index:990;padding:9px 12px;max-width:680px}
+body.os-fit #toast{bottom:calc(var(--os-nav-h) + var(--os-safe-bottom) + 80px);z-index:995}
+body.os-olympus .toast{bottom:calc(var(--os-nav-h) + var(--os-safe-bottom) + 14px);z-index:995}
+body.os-shell > header{position:sticky;top:var(--os-safe-top);background:#101214;z-index:20;padding:8px 0}
+@media(max-width:360px){.os-nav a{font-size:10px}.os-nav a svg{width:19px;height:19px}body.os-fit #dock{gap:4px;padding-inline:7px}body.os-fit #dock button{padding-inline:6px}body.os-fit #dock output{font-size:20px}}
