@@ -55,8 +55,30 @@ function toggle(a,r,btn){a.ok=!a.ok;done+=a.ok?1:-1;s.finished=false;save();btn.
 function meter(){$('meter').textContent=(s.finished?'Session saved · ':'')+done+' / '+total+' sets';$('bar').max=total||1;$('bar').value=done}
 function finish(){if(!done)return say('Log a set first. Complaints do not count.');s.finished=true;save();meter();statsUpdate();timer(0);home();say('Saved · '+done+' of '+total+' sets')}
 function complain(){db.count++;save();statsUpdate();let lines=['Management has reviewed your request. Denied.','Your legs remain attached.','Your dog has four legs and complains less.','Request to substitute curls denied.','This could have been an email.','Your upper body has carried this organization long enough.'];say(db.count===100?'🏆 100 complaints. Zero concessions.':lines[Math.floor(Math.random()*lines.length)])}
-function statsUpdate(){$('stats').innerHTML='<summary>Progress & history</summary><h3>'+Object.values(db.logs).filter(l=>l.finished).length+' sessions saved</h3><p>Grievances filed '+db.count+' · Approved 0</p>'+Object.keys(db.logs).filter(k=>db.logs[k].finished).map(k=>'<button onclick="w=Math.floor('+k+'/7);d='+k+'%7;render();scrollTo(0,0)">W'+(1+Math.floor(k/7))+' '+days[k%7]+'</button>').join(' ')+'<p>Saved in this browser only. Export before switching devices or clearing data.</p><button onclick="backup()">Export history</button>'}
+function statsUpdate(){$('stats').innerHTML='<summary>Progress & history</summary><h3>'+Object.values(db.logs).filter(l=>l.finished).length+' sessions saved</h3><p>Grievances filed '+db.count+' · Approved 0</p>'+Object.keys(db.logs).filter(k=>db.logs[k].finished).map(k=>'<button onclick="w=Math.floor('+k+'/7);d='+k+'%7;render();scrollTo(0,0)">W'+(1+Math.floor(k/7))+' '+days[k%7]+'</button>').join(' ')+'<p>Saved in this browser only. Export before switching devices or clearing data.</p><button onclick="backup()">Export history</button> <button onclick="document.getElementById(\'strengthImport\').click()">Import Rebuild history</button><input type="file" id="strengthImport" accept=".json,application/json" hidden onchange="importStrength(this.files[0]);this.value=\'\'">'}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='rebuild.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+function restoreStrength(raw,current){
+ if(!raw||typeof raw!=='object'||!raw.logs||typeof raw.logs!=='object'||Array.isArray(raw.logs))throw Error('Not a Forge Fit Rebuild backup.');
+ const allowed=new Set([...routines.flat(),...flex.flat()].map(line=>line.split('|')[1]).concat(['Easy walk']));
+ const integer=(x,min,max,def)=>Number.isInteger(x)&&x>=min&&x<=max?x:def;
+ const num=x=>x===''||x===undefined?'':(typeof x==='number'||typeof x==='string')&&Number.isFinite(Number(x))&&Number(x)>=0&&Number(x)<=99999?String(Number(x)):'';
+ const next=JSON.parse(JSON.stringify(current));let added=0,skipped=0;
+ for(const [k,l] of Object.entries(raw.logs)){
+  if(!/^(0|[1-9]\d?)$/.test(k)||+k>55||!l||typeof l!=='object'||!l.sets||typeof l.sets!=='object')continue;
+  let local=next.logs[k],has=local&&(local.finished||local.r||local.f||Object.values(local.sets||{}).some(sets=>Array.isArray(sets)&&sets.some(x=>x&&(x.ok||x.lb||x.rep))));
+  if(has){skipped++;continue}
+  let sets={};
+  for(const [name,items] of Object.entries(l.sets))if(allowed.has(name)&&Array.isArray(items))sets[name]=items.slice(0,20).map(x=>({ok:x?.ok===true,lb:num(x?.lb),rep:num(x?.rep)}));
+  next.logs[k]={r:integer(l.r,0,3,0),f:integer(l.f,0,3,0),sets,finished:l.finished===true};added++;
+ }
+ next.count=Math.max(integer(raw.count,0,100000000,0),integer(current.count,0,100000000,0));
+ return {next,added,skipped};
+}
+async function importStrength(file){
+ if(!file)return;try{if(file.size>2000000)throw Error('Backup file is too large.');let result=restoreStrength(JSON.parse(await file.text()),db);localStorage.setItem(key,JSON.stringify(result.next));db=result.next;home();say('Imported '+result.added+' days · kept '+result.skipped+' existing days.')}catch(e){say('Could not import: '+e.message)}
+}
+
 const phases=['Reset','Reset','Foundation','Foundation','Build','Build','Perform','Deload']
 const dates=Array.from({length:56},(_,i)=>new Date(2026,11,21+i))
 const fmt=(i,opt={month:'short',day:'numeric'})=>dates[i].toLocaleDateString('en-US',opt)
