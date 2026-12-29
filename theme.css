@@ -1,0 +1,25 @@
+/* Forge Fit — shared Olympus design system */
+:root{
+  color-scheme:dark;
+  --forge-bg:#101214;
+  --forge-panel:#1b1e22;
+  --forge-control:#272b30;
+  --forge-line:#303439;
+  --forge-control-line:#3b3e42;
+  --forge-text:#f6f5f0;
+  --forge-muted:#bdc2c5;
+  --forge-gold:#e5be74;
+  --forge-on-gold:#21190c;
+  --forge-gold-line:#655334;
+  --forge-gold-soft:#29261e;
+  --forge-warm:#ffb797;
+  --forge-hero:radial-gradient(ellipse at 100% 0%,#5c492e 0%,transparent 60%),repeating-linear-gradient(132deg,transparent 0 14px,#ffffff04 14px 16px),#25261f;
+}
+body{background:var(--forge-bg);color:var(--forge-text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header>span{color:var(--forge-gold);font-weight:900;letter-spacing:1px}
+header a, a, small, summary, output{color:var(--forge-gold)}
+button,input,select,textarea{background:var(--forge-control);border-color:var(--forge-control-line)}
+button.on,button.go,button.primary{background:var(--forge-gold);border-color:var(--forge-gold);color:var(--forge-on-gold)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--forge-gold);outline-offset:3px}
+progress{accent-color:var(--forge-gold)}
+::selection{background:var(--forge-gold);color:var(--forge-on-gold)}
