@@ -2,3 +2,6 @@
   base = "."
   publish = "."
   command = "echo Static Forge Fit ready"
+
+[functions]
+  directory = "netlify/functions"
