@@ -3,7 +3,7 @@
   "name": "Forge OS",
   "short_name": "Forge OS",
   "description": "Personal training, nutrition, recovery and insights",
-  "start_url": "/",
+  "start_url": "/forge-os.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#101214",
