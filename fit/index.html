@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../theme.css">
 <meta name="theme-color" content="#101214">
 <header><a href="../" style="color:#e5be74;text-decoration:none;font-size:12px">← OS</a><span><i>///</i> FORGE FIT</span><button id=homeBtn onclick="home()">Home</button><button onclick="today();openDay(w*7+d)">Today</button><button onclick="document.getElementById('stats').open=true;document.getElementById('stats').scrollIntoView()">Progress</button></header>
-<a class="olympus-link" href="../olympus/"><span>Ω &nbsp; OLYMPUS</span><span>KB conditioning →</span></a>
+<a class="olympus-link" href="/olympus/circuits.html"><span>Ω &nbsp; OLYMPUS</span><span>KB conditioning →</span></a>
 <main id="app"></main><details id="stats"></details><p><a href="../legacy.html">Open Move Well, Age Better</a></p>
 <footer id=dock><output id="clock">0:00</output><button onclick="timer(60)">60s</button><button onclick="timer(90)">90s</button><button onclick="timer(0)">Clear</button><button class=go onclick="finish()" id="finishBtn">Finish</button></footer><div hidden role=status id="toast"></div>
 <script>
@@ -56,7 +56,7 @@ function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function renderConditioning(i){
  $('dock').hidden=true;$('homeBtn').classList.remove('on');let logs=olympusOn(i);
  let sessionList=logs.map(x=>'<p><b>'+safeText(x.name)+'</b> · '+Number(x.rounds||0)+' rounds · '+Number(x.weight||0)+' lb</p>').join('');
- let html='<section class=hero><small>OLYMPUS / '+fmt(i,{weekday:'long',month:'short',day:'numeric'})+'</small><h1>'+updatedTitles[i%7]+'</h1><p>'+(i%7===5?'Optional conditioning. Rest if you need it.':'Dedicated kettlebell conditioning day.')+'</p><a class="olympus-link" href="../olympus/"><span>Ω &nbsp; Choose your circuit</span><span>Open Olympus →</span></a></section>'+dayNav(i);
+ let html='<section class=hero><small>OLYMPUS / '+fmt(i,{weekday:'long',month:'short',day:'numeric'})+'</small><h1>'+updatedTitles[i%7]+'</h1><p>'+(i%7===5?'Optional conditioning. Rest if you need it.':'Dedicated kettlebell conditioning day.')+'</p><a class="olympus-link" href="/olympus/circuits.html"><span>Ω &nbsp; Choose your circuit</span><span>Open Olympus →</span></a></section>'+dayNav(i);
  html+='<article><small>SESSION GOAL</small><h3>Technique &amp; capacity</h3><p>Start with 25 lb if comfortable, choose a low shoulder-demand circuit, and aim for 15–20 minutes of quality work. Take breaks as needed.</p><p>On tired days, choose an easy walk or mobility instead. Saturday is optional.</p></article>';
  html+='<article><small>OLYMPUS HISTORY</small><h3>'+(logs.length?'Sessions saved: '+logs.length:'No circuit logged yet')+'</h3>'+sessionList+'<p>Completed circuits appear automatically on this calendar when saved in Olympus on the same device.</p></article>';
  $('app').innerHTML=html;statsUpdate();
