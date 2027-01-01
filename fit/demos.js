@@ -52,6 +52,36 @@
       [0.72, 'Soft elbows; lift slightly forward.'],
       [1.8, 'Stop at shoulder height or lower.'],
       [2.4, 'Lower slowly. No swinging.']
+    ]),
+    'Single-arm pressdown': clip('single-arm-pressdown', 'Single-arm pressdown', 'High pulley · single D handle', [
+      [0, 'Start with elbow bent near your ribs.'],
+      [0.72, 'Keep upper arm and shoulder quiet.'],
+      [1.8, 'Straighten the elbow toward your thigh.'],
+      [2.4, 'Return slowly; avoid leaning.']
+    ]),
+    'Neutral pulldown': clip('neutral-pulldown', 'Neutral-grip pulldown', 'High pulley · neutral-grip handle', [
+      [0, 'Secure thighs. Keep palms facing in.'],
+      [0.72, 'Sit tall; pull elbows toward ribs.'],
+      [1.8, 'Bring handle toward upper chest.'],
+      [2.4, 'Extend arms slowly; avoid rocking.']
+    ]),
+    'Chest-supported row': clip('chest-supported-row', 'Chest-supported row', 'Dumbbells · incline bench', [
+      [0, 'Support chest on the bench.'],
+      [0.72, 'Pull elbows back toward hips.'],
+      [1.8, 'Pause briefly with chest supported.'],
+      [2.4, 'Lower smoothly; do not lift torso.']
+    ]),
+    'Glute bridge': clip('glute-bridge', 'Glute bridge', 'Bodyweight · floor', [
+      [0, 'Lie flat; bend knees with feet planted.'],
+      [0.72, 'Drive through feet and lift hips.'],
+      [1.8, 'Squeeze glutes without arching.'],
+      [2.4, 'Lower hips slowly.']
+    ]),
+    'Seated cable row': clip('seated-cable-row', 'Seated cable row', 'Low pulley · neutral-grip handle', [
+      [0, 'Brace feet; sit tall with soft knees.'],
+      [0.72, 'Pull elbows back close to sides.'],
+      [1.8, 'Handle toward lower ribs; torso still.'],
+      [2.4, 'Extend arms under control. No rocking.']
     ])
   });
   let dialog, video, title, equipment, checklist, cueHeading, opener, active, furthestTime;
