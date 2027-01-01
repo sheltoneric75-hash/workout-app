@@ -1,4 +1,4 @@
-.exercise-demo-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exercise-demo-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .exercise-demo-button{display:inline-flex;flex:none;align-items:center;gap:5px;min-height:44px;padding:8px 12px;color:#e5be74;background:#e5be7410;border:1px solid #806a45;border-radius:11px}
 .exercise-demo-button svg{width:19px;height:19px}
 .exercise-demo-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(100% - 20px,440px);max-width:none;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:0;border:1px solid #554936;border-radius:16px;background:#101214;color:#f6f5f0;box-shadow:0 16px 64px #000a}
@@ -16,3 +16,6 @@ html:has(.exercise-demo-dialog[open]){overflow:hidden}
 .exercise-demo-checklist li+li{margin-top:4px}
 .exercise-demo-checklist li::marker{color:#e5be74}
 @media(max-height:650px){.exercise-demo-video{max-height:56dvh}}
+
+.exercise-demo-group{display:flex;flex:1 0 100%;flex-wrap:wrap;gap:6px}
+.exercise-demo-group .exercise-demo-button{font-size:12px}

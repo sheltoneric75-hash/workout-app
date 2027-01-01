@@ -19,5 +19,10 @@ Match a video to the exact exercise name in the player's catalog (`../demos.js`)
 | Chest-supported row | chest-supported-row.mp4 | Pull 2 |
 | Glute bridge | glute-bridge.mp4 | Pull 2 |
 | Seated cable row | seated-cable-row.mp4 | Pull 2 |
+| Sliding hamstring curl | sliding-hamstring-curl.mp4 | Pull 3 |
+| Face pull | face-pull.mp4 | Pull 3 |
+| Cable curl | cable-curl.mp4 | Pull 3 |
+| Pallof press | pallof-press.mp4 | Pull 3 |
+| 90/90 hip switches | hip-switch-90-90.mp4 | Mobility 3 |
 
-Next batch continues Pull & Hips (sliding hamstring curl, face pull, cable curl, Pallof press), then mobility. Skip generic walking/cardio entries and Olympus for now. Existing workout weeks share each video; do not create duplicate assets for repeated movements.
+Next batch continues mobility: open books, adductor rock-backs, ankle rocks, bird dog, dead bug. Skip generic walking/cardio entries and Olympus for now. Existing workout weeks share each video; do not create duplicate assets for repeated movements.

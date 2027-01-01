@@ -82,7 +82,41 @@
       [0.72, 'Pull elbows back close to sides.'],
       [1.8, 'Handle toward lower ribs; torso still.'],
       [2.4, 'Extend arms under control. No rocking.']
+    ]),
+    'Sliding hamstring curl': clip('sliding-hamstring-curl', 'Sliding hamstring curl', 'Floor · sliders or smooth surface', [
+      [0, 'Lie on your back with heels on sliders.'],
+      [0.72, 'Lift hips to a comfortable bridge.'],
+      [1.8, 'Slide heels away; shorten range if needed.'],
+      [2.4, 'Curl heels back. Keep hips steady.']
+    ]),
+    'Face pull': clip('face-pull', 'Face pull', 'Face-height pulley · rope', [
+      [0, 'Set pulley near face height. Use a light load.'],
+      [0.72, 'Pull rope gently toward your nose.'],
+      [1.8, 'Separate rope ends; shoulders stay relaxed.'],
+      [2.4, 'Return slowly. Keep torso still.']
+    ]),
+    'Cable curl': clip('cable-curl', 'Cable curl', 'Low pulley · curl bar', [
+      [0, 'Grip the bar palms up.'],
+      [0.72, 'Keep elbows close to ribs.'],
+      [1.8, 'Curl smoothly; wrists stay aligned.'],
+      [2.4, 'Lower with control. No swinging.']
+    ]),
+    'Pallof press': clip('pallof-press', 'Pallof press', 'Chest-height pulley · D handle', [
+      [0, 'Stand sideways to the cable.'],
+      [0.72, 'Brace your torso; handle at chest.'],
+      [1.8, 'Press forward without rotating.'],
+      [2.4, 'Return slowly; repeat on the other side.']
+    ]),
+    '90/90 hip switches': clip('hip-switch-90-90', '90/90 hip switches', 'Bodyweight · floor', [
+      [0, 'Sit with knees bent; use hands for support.'],
+      [0.72, 'Gently rotate both knees through center.'],
+      [1.8, 'Settle into the opposite side.'],
+      [2.4, 'Return slowly; stay in comfortable range.']
     ])
+  });
+  const groups = Object.freeze({
+    'Mobility flow': ['90/90 hip switches', 'Open books', 'Adductor rock-backs', 'Ankle rocks'],
+    'Mobility': ['90/90 hip switches', 'Open books', 'Ankle rocks']
   });
   let dialog, video, title, equipment, checklist, cueHeading, opener, active, furthestTime;
   // Reveal cues once, then leave them visible, including when the video ends or is replayed.
@@ -151,9 +185,13 @@
   });
   window.ForgeDemos = Object.freeze({
     button(name) {
+      const labelButton = (demo, label) => '<button type="button" class="exercise-demo-button" data-exercise-demo="' + demo.id + '" aria-label="Watch ' + demo.title + ' demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg> ' + label + '</button>';
+      if (Object.prototype.hasOwnProperty.call(groups, name)) {
+        const buttons = groups[name].filter(item => Object.prototype.hasOwnProperty.call(catalog, item)).map(item => labelButton(catalog[item], catalog[item].title));
+        return buttons.length ? '<div class="exercise-demo-group">' + buttons.join('') + '</div>' : '';
+      }
       if (!Object.prototype.hasOwnProperty.call(catalog, name)) return '';
-      const demo = catalog[name];
-      return '<button type="button" class="exercise-demo-button" data-exercise-demo="' + demo.id + '" aria-label="Watch ' + demo.title + ' demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg> Demo</button>';
+      return labelButton(catalog[name], 'Demo');
     }
   });
 })();
