@@ -1,6 +1,14 @@
 /* Read-only exercise demo catalog. No workout or settings data is accessed here. */
 (() => {
   'use strict';
+  function clip(id, title, equipment, cues) {
+    return Object.freeze({
+      id, title, equipment, aspectRatio: '1 / 1',
+      video: '/fit/demos/' + id + '.mp4',
+      completeAt: 8,
+      cues: Object.freeze(cues.map(([at, text]) => Object.freeze({at, text})))
+    });
+  }
   const catalog = Object.freeze({
     'Hammer curl': Object.freeze({
       id: 'hammer-curl',
@@ -14,7 +22,37 @@
         { at: 1.8, text: 'Pause at the top. Torso still.' },
         { at: 2.4, text: 'Lower under control. No swinging.' }
       ])
-    })
+    }),
+    'Low incline DB press': clip('low-incline-db-press', 'Low incline dumbbell press', 'Dumbbells · bench 15–30°', [
+      [0, 'Set bench low, 15–30°. Feet planted.'],
+      [0.72, 'Neutral grip; keep wrists straight.'],
+      [1.8, 'Press over your upper chest.'],
+      [2.4, 'Lower slowly with elbows angled in.']
+    ]),
+    'DB floor press': clip('db-floor-press', 'Dumbbell floor press', 'Dumbbells · neutral grip', [
+      [0, 'Lie flat. Bend knees; feet planted.'],
+      [0.72, 'Palms face in. Keep wrists straight.'],
+      [1.8, 'Press over chest. Keep hips down.'],
+      [2.4, 'Lower until upper arms gently meet floor.']
+    ]),
+    'Cable lateral raise': clip('cable-lateral-raise', 'Cable lateral raise', 'Low pulley · single D handle', [
+      [0, 'Use a light load and a low pulley.'],
+      [0.72, 'Stand tall. Keep a soft elbow.'],
+      [1.8, 'Raise to a comfortable shoulder-height arc.'],
+      [2.4, 'Lower smoothly; avoid shrugging.']
+    ]),
+    'Rope pushdown': clip('rope-pushdown', 'Rope pushdown', 'High pulley · triceps rope', [
+      [0, 'Grip both ends of the rope.'],
+      [0.72, 'Keep upper arms by your ribs.'],
+      [1.8, 'Extend elbows; separate rope ends slightly.'],
+      [2.4, 'Return slowly. Keep your torso still.']
+    ]),
+    'DB lateral raise': clip('db-lateral-raise', 'Dumbbell lateral raise', 'Dumbbells · bilateral', [
+      [0, 'Stand tall with light dumbbells.'],
+      [0.72, 'Soft elbows; lift slightly forward.'],
+      [1.8, 'Stop at shoulder height or lower.'],
+      [2.4, 'Lower slowly. No swinging.']
+    ])
   });
   let dialog, video, title, equipment, checklist, cueHeading, opener, active, furthestTime;
   // Reveal cues once, then leave them visible, including when the video ends or is replayed.
@@ -68,6 +106,7 @@
       return li;
     }));
     cueHeading.textContent = 'Form cues';
+    video.style.aspectRatio = demo.aspectRatio || '576 / 626';
     video.src = demo.video;
     dialog.showModal();
     dialog.scrollTop = 0;
