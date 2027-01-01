@@ -14,5 +14,10 @@ Match a video to the exact exercise name in the player's catalog (`../demos.js`)
 | Cable lateral raise | cable-lateral-raise.mp4 | Push 1 |
 | Rope pushdown | rope-pushdown.mp4 | Push 1 |
 | DB lateral raise | db-lateral-raise.mp4 | Push 1 |
+| Single-arm pressdown | single-arm-pressdown.mp4 | Pull 2 |
+| Neutral pulldown | neutral-pulldown.mp4 | Pull 2 |
+| Chest-supported row | chest-supported-row.mp4 | Pull 2 |
+| Glute bridge | glute-bridge.mp4 | Pull 2 |
+| Seated cable row | seated-cable-row.mp4 | Pull 2 |
 
-Next batch starts with single-arm pressdown, then unique Pull & Hips movements. Skip generic walking/cardio entries and Olympus for now. Existing workout weeks share each video; do not create duplicate assets for repeated movements.
+Next batch continues Pull & Hips (sliding hamstring curl, face pull, cable curl, Pallof press), then mobility. Skip generic walking/cardio entries and Olympus for now. Existing workout weeks share each video; do not create duplicate assets for repeated movements.
